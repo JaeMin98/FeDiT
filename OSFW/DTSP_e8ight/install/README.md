@@ -30,15 +30,20 @@ q연합트윈/
 프론트는 자체 BFF 서버를 갖고 있어 백엔드와 별도로 배포·재기동할 수 있다.
 단, BFF 가 백엔드의 PostgreSQL(`union_twin` DB)을 쓰므로 **백엔드를 먼저 올려야 한다.**
 
-**설치 서버는 이미지 레지스트리에 접속하지 않는다.** 이미지는 `install/images/` 의 tar.gz 에 이미 들어 있고, `0-init.sh` 가 그것을 적재한다.
+**설치 서버는 사내 이미지 레지스트리에 접속하지 않는다.** 사내 이미지 13개는 `install/images/` 에 이미 들어 있고, `0-init.sh` 가 적재한다.
+
+**다만 Docker Hub 접속은 필요하다.** 묶음에는 사내 이미지 13개만 들어 있어서, 공개 이미지 6개(`postgres`·`mongo`·`redis`·`httpd`·`nginx`·`kafka-ui`)는 `1-db.sh`·`3-ndxpro.sh` 가 받아오고, Kafka·Zookeeper 2개는 `2-kafka.sh` 가 직접 빌드한다(베이스 이미지 다운로드 필요). 인터넷이 아예 없는 폐쇄망이라면 → [완전 폐쇄망 설치](#완전-폐쇄망-인터넷-없는-서버)
 
 ---
 
 ## 설치
 
+전제: Docker / Docker Compose v2 설치, **Docker Hub 접속 가능**, x86_64 리눅스 또는 Windows(WSL2).
+
 ```bash
 cp .env.example .env
 vi .env                       # 주소와 비밀번호·토큰을 채운다 (아래 참고)
+                              # CHANGE_ME 가 남아 있으면 0-init.sh 가 중단시킨다
 
 cd fdt-service-backend
 ./install/0-init.sh           # 네트워크·디렉터리 생성 + 이미지 준비
@@ -54,6 +59,24 @@ cd ../fdt-service-backend
 ```
 
 접속: `.env` 의 `PUBLIC_URL` + `/signin` → `admin@e8ight.co.kr` / `.env` 의 `ADMIN_SEED_PASSWORD` 값
+
+### 완전 폐쇄망 (인터넷 없는 서버)
+
+위 절차는 공개 이미지 8개를 Docker Hub 에서 받거나 빌드한다. 인터넷이 없으면 `1-db.sh` 에서
+`Error response from daemon: Get "https://registry-1.docker.io/v2/"` 로 멈춘다.
+
+이 경우 **인터넷이 되는 PC 에서 21개 전체를 담은 묶음을 만들어** 반입한다.
+
+```bash
+cd install/image-bundle
+cp bundle.env.example bundle.env      # 레지스트리 계정 입력
+./fetch-from-registry.sh              # 사내 13개 + 공개 6개 받기
+( cd ../fdt-service-backend && ./install/2-kafka.sh )   # pipeline-kafka/zookeeper 빌드
+./pack.sh --split                     # --private-only 를 빼면 21개 전체가 담긴다
+```
+
+나온 조각을 설치 서버의 `install/images/` 에 두고 평소대로 `0-init.sh` 를 돌린다.
+묶음이 약 1.9 GB → 3 GB 대로 커진다.
 
 ---
 
@@ -98,7 +121,8 @@ cd ../fdt-service-backend
 
 ### 그 밖에 준비할 것
 
-**이미지 묶음** — `install/images/union-twin-service-images.tar.gz` 가 있는지만 확인한다. 이미 들어 있다.
+**이미지 묶음** — `install/images/` 에 `union-twin-service-images.tar.gz.part-aa` 부터
+`.part-au` 까지 조각 21개가 있는지만 확인한다. 이미 들어 있다. 직접 합칠 필요는 없다.
 
 **NGSI-LD @context** — 플랫폼에서 새로 만들어 쓰는 경우 미리 준비할 것이 없다.
 기존 컨텍스트 파일을 그대로 쓴다면 `fdt-service-backend/ndxpro/ngsi-context/` 에 넣어 두면
@@ -132,10 +156,16 @@ cd ../fdt-service-backend
 
 ```
 install/images/
-├── union-twin-service-images.tar.gz             사내 이미지 13개 (약 1.9 GB, linux/amd64)
+├── union-twin-service-images.tar.gz.part-aa     사내 이미지 13개 (약 1.9 GB, linux/amd64)
+├── union-twin-service-images.tar.gz.part-ab        └ 95 MB 조각 21개로 나뉘어 있다
+│   …                                                 (part-aa ~ part-au)
+├── union-twin-service-images.tar.gz.part-au
 ├── union-twin-service-images.images.txt         이미지 목록
 └── union-twin-service-images.manifest.txt       생성 시각·플랫폼·각 이미지 ID
 ```
+
+조각은 `0-init.sh` / `images-load.sh` 가 `cat` 으로 자동 결합해 적재한다.
+합쳐진 tar.gz 파일을 따로 만들지 않으므로 디스크를 두 번 쓰지 않는다.
 
 묶음의 구성은 compose 파일이 참조하는 이미지 그대로다.
 
@@ -188,13 +218,18 @@ cd fdt-service-backend
 `images-load.sh` 는 적재 후 호스트 아키텍처와 각 이미지 아키텍처를 나란히 출력한다.
 분할 파일(`.tar.gz.part-aa`, `-ab` …)로 받았다면 조각을 자동으로 합쳐서 읽는다.
 
-**저장소를 클론할 때** 묶음이 Git LFS 로 관리되므로 `git lfs install` 이 먼저 돼 있어야 한다.
-LFS 없이 클론하면 tar.gz 대신 몇 줄짜리 포인터 파일이 받아져 `0-init.sh` 가 실패한다.
+**저장소를 클론할 때** 특별히 준비할 것이 없다. 묶음은 95 MB 조각으로 나뉘어
+일반 Git 파일로 올라가 있으므로 `git lfs` 가 필요하지 않다.
 
 ```bash
-git lfs install
 git clone <저장소>
-ls -lh images/union-twin-service-images.tar.gz   # 1.9G 면 정상, 100바이트대면 LFS 미설치
+ls -1 images/union-twin-service-images.tar.gz.part-* | wc -l   # 21 이면 정상
+
+# 합계가 2,076,529,707 바이트인지 확인하고 싶으면
+cat images/union-twin-service-images.tar.gz.part-* | wc -c
+
+# 내용이 깨지지 않았는지 확인하고 싶으면 (합친 파일을 만들지 않는다)
+cat images/union-twin-service-images.tar.gz.part-* | gzip -t && echo OK
 ```
 
 묶음을 새로 만들거나 갱신하는 일은 **사내에서** `image-bundle/` 로 한다. 설치 담당자가 할 일은 아니다.
@@ -297,7 +332,6 @@ sudo usermod -aG docker $USER      # 로그아웃 후 다시 접속
 
 # 3) 저장소는 WSL 파일시스템 안에 둔다
 git config --global core.autocrlf input   # 줄바꿈이 CRLF 로 바뀌는 것을 막는다
-git lfs install
 git clone <저장소> ~/DTSP_연합
 cd ~/DTSP_연합/install
 ```
