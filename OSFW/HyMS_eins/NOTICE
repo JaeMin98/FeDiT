@@ -1,0 +1,22 @@
+HyMS_eins
+Copyright 2024-2026 EinsS&C
+
+Contact: EinsS&C 연구소 (Research Lab), shin2632@einssnc.co.kr
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+This product was developed as part of the FeDiT project
+(https://github.com/etri/FeDiT).
+This work was supported by Institute of Information & communications
+Technology Planning & Evaluation (IITP) grant funded by the Korea government
+(MSIT) (No.2022-0-00431, Development of open service platform and creation
+technology of federated intelligent digital twin, 100%).
+
+This product includes third-party open source software. The copyright
+notices and license texts of those components are listed in
+THIRD_PARTY_NOTICES.txt.
+
+This product includes map data from OpenStreetMap, made available under
+the Open Database License (ODbL) 1.0. The required attribution for that
+data is given in sim_engine/projects/route_sim/DATA_LICENSE.txt.

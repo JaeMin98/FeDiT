@@ -7,3 +7,6 @@ web_conf/certs/server.crt
 
 # 배포 패키지 빌드 결과물 (deploy/build_package.ps1 로 생성)
 /dist/
+
+# MariaDB 데이터 폴더 (계정 정보 포함, 최초 기동 시 docker_setup/initdb 로 생성)
+/db/

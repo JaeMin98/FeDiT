@@ -29,6 +29,15 @@
       atomic_model_manager.exe  
   * 모델 조합기를 매뉴얼에 따라 이용
 
+# License
+Copyright 2024-2026 EinsS&C
+
+문의: EinsS&C 연구소 (shin2632@einssnc.co.kr)
+
+* 이 폴더(OSFW/HyMS_eins)의 소스코드는 [Apache License 2.0](LICENSE)을 따릅니다. 저작권 표시는 [NOTICE](NOTICE)를 참고하세요.
+* 포함된 제3자 오픈소스의 저작권 표시와 라이선스 전문은 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)에 있습니다.
+* 지도 데이터(`sim_engine/projects/route_sim/guryongpo.net.xml`)는 ODbL 1.0을 따릅니다 ([DATA_LICENSE.txt](sim_engine/projects/route_sim/DATA_LICENSE.txt)).
+
 # Funding
 This work was supported by Institute of Information & communications Technology Planning & Evaluation (IITP) grant funded
 by the Korea government (MSIT) (No.2022-0-00431, Development of open service platform and creation technology of federated intelligent digital twin, 100%).

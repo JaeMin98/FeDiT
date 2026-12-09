@@ -13,6 +13,8 @@ licensed under the terms shown, and the copyright notices and license texts are
 reproduced in this document as required by those licenses.
 
 작성 기준 : HyMS_eins_1005 소스 폴더 (ScanCode Toolkit 33.0.0rc1 스캔 + 수동 확인), 2026-10-13
+개정      : 2026-12-09 - LICENSE(Apache-2.0)·NOTICE 파일 정비, keycloak-js 버전 확정(24.0.3),
+            Part 6 소스코드 제공 안내의 제공 주체(ETRI), 담당 부서(EinsS&C 연구소)·연락처 기재
 
 HyMS_eins 자체 소스코드의 라이선스는 Apache License 2.0 입니다 (LICENSE, NOTICE 파일 참조).
 아래 제3자 구성요소에는 이 문서에 기재된 각자의 라이선스가 적용됩니다.
@@ -160,7 +162,7 @@ HyMS_eins 자체 소스코드의 라이선스는 Apache License 2.0 입니다 (L
    130  jsTree                                       3.3.12               MIT
    131  D3.js                                        3.5.17               BSD-3-Clause
    132  NVD3                                         1.8.6-dev            Apache-2.0
-   133  Keycloak JavaScript adapter (keycloak-js)    24.x (추정)            Apache-2.0
+   133  Keycloak JavaScript adapter (keycloak-js)    24.0.3               Apache-2.0
    134  es6-promise (bundled in keycloak.js)         4.x                  MIT
    135  js-sha256 (bundled in keycloak.js)           0.11.0               MIT
    136  jwt-decode (bundled in keycloak.js)          4.x                  MIT
@@ -4692,13 +4694,13 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-[133] Keycloak JavaScript adapter (keycloak-js)  24.x (추정)
+[133] Keycloak JavaScript adapter (keycloak-js)  24.0.3
 ==============================================================================
 License   : Apache-2.0
 Homepage  : https://github.com/keycloak/keycloak
 Copyright : Copyright 2016 Red Hat, Inc. and/or its affiliates and other contributors
 Location  : web_root/scripts2/keycloak.js
-Note      : 파일에 버전 표기가 없어 번들 구성(es6-promise, js-sha256 0.11.0, jwt-decode 4.x)으로 추정함. Apache-2.0 전문은 부록 A 참조
+Note      : npm 배포본 keycloak-js 24.0.3 의 dist/keycloak.js 와 동일한 파일임(SHA-256 대조, 2026-12-09). Apache-2.0 전문은 부록 A 참조
 
 ==============================================================================
 [134] es6-promise (bundled in keycloak.js)  4.x
@@ -9150,12 +9152,29 @@ Part 6. 오프라인 패키지(prereq)에 포함되는 설치 파일 및 컨테�
 [GPL 소스코드 제공 안내 / Written Offer for GPL Source Code]
 오프라인 패키지에 포함된 컨테이너 이미지에는 GNU GPL 등으로 배포되는 소프트웨어(MariaDB,
 BusyBox, Debian/Ubuntu 패키지 등)가 포함되어 있습니다. 해당 소프트웨어의 소스코드는 아래
-공개 저장소에서 받을 수 있으며, 요청 시 배포일로부터 최소 3년간 실비로 소스코드를 제공합니다.
+공개 저장소에서 받을 수 있습니다.
   - MariaDB : https://github.com/MariaDB/server (태그 mariadb-11.4.x)
   - Debian  : https://sources.debian.org/  /  Ubuntu : https://launchpad.net/ubuntu
   - Alpine  : https://gitlab.alpinelinux.org/alpine/aports
   - 이미지 빌드 정의 : https://github.com/docker-library/official-images
-  - 문의처 : [회사명 / 담당 부서 / 이메일 주소를 기재하세요]
+
+또한 한국전자통신연구원(ETRI)은 오프라인 패키지를 받은 누구에게나, 해당 패키지를 마지막으로
+배포한 날로부터 최소 3년간, 위 GPL 구성요소의 대응 소스코드 전체(complete corresponding
+source code)를 기계가 읽을 수 있는 형태로, 매체 제작·전송에 드는 실비 이내의 비용으로
+제공합니다.
+  - 제공 주체 : 한국전자통신연구원 (ETRI, Electronics and Telecommunications Research Institute)
+  - 담당 부서 : EinsS&C 연구소
+  - 이메일    : shin2632@einssnc.co.kr
+  - 요청 접수 : 위 이메일 또는 https://github.com/etri/FeDiT/issues
+                (제목에 "[HyMS_eins] GPL 소스코드 요청"과 받으신 패키지 이름·버전을 적어 주십시오)
+
+ETRI (Electronics and Telecommunications Research Institute) offers, to any third party who
+received the offline package, for at least three years from the date ETRI last distributed it,
+a complete machine-readable copy of the corresponding source code of the GPL-licensed
+components listed above, for a charge no more than the cost of physically performing the
+source distribution. To request it, contact EinsS&C Research Lab (shin2632@einssnc.co.kr)
+or open an issue at https://github.com/etri/FeDiT/issues, titled "[HyMS_eins] GPL source
+request", with the package name and version.
 
 
 ==============================================================================
